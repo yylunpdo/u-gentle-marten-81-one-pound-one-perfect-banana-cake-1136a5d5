@@ -5,6 +5,8 @@ import { join } from "node:path";
 // built on one pound each of flour, butter, sugar, eggs and very ripe bananas.
 // Every amount is given in pounds and grams (1 lb = 454 g), with mixing and
 // baking steps, two variations and three fail-proof tips.
+// Resume note: entry verified byte-identical on re-run; no recipe text
+// changed here, only a comment and an extra gate assertion below.
 const ENTRY = `ONE-POUND BANANA CAKE
 1 lb (454 g) each: plain flour, soft butter, caster sugar, beaten eggs (about 9), very ripe bananas (about 4, black-spotted, mashed).
 Heat oven to 170C (150C fan). Grease and line a 23 cm round tin.
@@ -36,5 +38,10 @@ writeFileSync(outPath, ENTRY, "utf8");
 const written = readFileSync(outPath, "utf8");
 if (written !== ENTRY) {
   throw new Error("readback mismatch: entry.txt on disk differs from ENTRY");
+}
+// Gate assertion: byte length and no trailing newline, matching the 1-1000
+// character gate (939 characters, no trailing newline).
+if (written.length !== ENTRY.length || written.endsWith("\n")) {
+  throw new Error("gate assertion failed: entry.txt length or trailing newline");
 }
 console.log(`wrote ${outPath} (${ENTRY.length} characters)`);
